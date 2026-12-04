@@ -110,11 +110,15 @@ function projectCard(p, photos) {
 function renderProjects(list, photos) {
   const running = list.filter((p) => (p.status || "") !== "Backlog");
   const other = list.filter((p) => (p.status || "") === "Backlog");
-  const renderCards = (items) => PROJECT_THEMES.map((theme) => {
-    const themed = items.filter((p) => (p.theme || "General Research") === theme);
-    if (!themed.length) return "";
-    return `<h3 class="team-group-title">${esc(theme)}</h3><div class="cards">${themed.map((p) => projectCard(p, photos)).join("")}</div>`;
-  }).join("");
+  const renderCards = (items) => {
+    const extraThemes = [...new Set(items.map((p) => p.theme || "General Research"))]
+      .filter((theme) => !PROJECT_THEMES.includes(theme));
+    return [...PROJECT_THEMES, ...extraThemes].map((theme) => {
+      const themed = items.filter((p) => (p.theme || "General Research") === theme);
+      if (!themed.length) return "";
+      return `<h3 class="team-group-title">${esc(theme)}</h3><div class="cards">${themed.map((p) => projectCard(p, photos)).join("")}</div>`;
+    }).join("");
+  };
   const el = document.getElementById("project-list");
   if (el) el.innerHTML = renderCards(running);
   const otherEl = document.getElementById("project-list-other");
@@ -169,7 +173,11 @@ const TEAM_GROUPS = [
 function renderTeam(list) {
   const el = document.getElementById("team-list");
   if (!el) return;
-  el.innerHTML = TEAM_GROUPS.map((g) => {
+  const knownGroups = new Set(TEAM_GROUPS.map((g) => g.key));
+  const extraGroups = [...new Set(list.map((m) => m.group || "Research Assistant and Volunteer"))]
+    .filter((group) => !knownGroups.has(group))
+    .map((group) => ({ key: group, title: group }));
+  el.innerHTML = [...TEAM_GROUPS, ...extraGroups].map((g) => {
     const members = list.filter((m) => (m.group || "Research Assistant and Volunteer") === g.key);
     if (!members.length) return "";
     const heading = g.title ? `<h3 class="team-group-title">${esc(g.title)} (${members.length})</h3>` : "";

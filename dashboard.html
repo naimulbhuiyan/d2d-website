@@ -7,6 +7,13 @@
   <meta name="description" content="Private dashboard for D2D team members: your details, CV, project Drive folders, your submitted papers and the PI's suggestions.">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#07332f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="D2D">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +30,7 @@
       : null;
   </script>
 </head>
-<body>
+<body class="dashboard-page">
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="index.html">
@@ -45,13 +52,13 @@
     <section class="page-hero">
       <div class="wrap">
         <h1>Member Dashboard</h1>
-        <p class="lede-dark">Your details, CV, project Drive folders, your submitted papers and the PI's suggestions for you — visible only after login.</p>
+        <p class="lede-dark">Your details, CV, project Drive folders, KoboToolbox data, your submitted papers and the PI's suggestions for you — visible only after login.</p>
       </div>
     </section>
 
-    <section class="section">
-      <div class="wrap">
-        <div class="card form-card" id="session-card">
+    <section class="section dashboard-section">
+      <div class="wrap dashboard-wrap">
+        <div class="card dashboard-session" id="session-card">
           <p id="session-line">Checking your login…</p>
           <div class="dashboard-actions">
             <button class="btn btn-secondary" id="logout-btn" type="button">Log out</button>
@@ -59,29 +66,53 @@
         </div>
 
         <div id="profile-area" style="display: none;">
-          <div class="card">
+          <div class="card dashboard-profile-card">
             <div class="dashboard-profile" id="profile-head"></div>
-            <h3>Your details</h3>
-            <p id="profile-details"></p>
-            <h3>Your CV</h3>
-            <p id="profile-cv"></p>
-            <h3>Suggestions from the PI</h3>
-            <div id="profile-suggestions"></div>
+            <div class="dashboard-stats" aria-label="Dashboard summary">
+              <div class="dashboard-stat"><strong id="dash-stat-projects">—</strong><span>Project workspaces</span></div>
+              <div class="dashboard-stat"><strong id="dash-stat-kobo">—</strong><span>Kobo data sheets</span></div>
+              <div class="dashboard-stat"><strong id="dash-stat-papers">—</strong><span>Submitted papers</span></div>
+              <div class="dashboard-stat"><strong id="dash-stat-suggestions">—</strong><span>PI suggestions</span></div>
+            </div>
+            <div class="dashboard-profile-grid">
+              <div class="dashboard-mini-card">
+                <h3>Your details</h3>
+                <p id="profile-details"></p>
+              </div>
+              <div class="dashboard-mini-card">
+                <h3>Your CV</h3>
+                <p id="profile-cv"></p>
+              </div>
+              <div class="dashboard-mini-card">
+                <h3>Suggestions from the PI</h3>
+                <div id="profile-suggestions"></div>
+              </div>
+            </div>
           </div>
 
-          <div class="card form-card" id="drive-card" style="display: none; margin-top: 16px;">
+          <div class="dashboard-work-grid">
+
+          <div class="card dashboard-panel dashboard-panel-wide" id="drive-card" style="display: none;">
             <h3>Project Drive folders &amp; WhatsApp groups</h3>
             <p class="small">Drive folders and WhatsApp group links for team members only — they are not shown on the public Research page.</p>
             <div id="drive-list"><p class="meta">Loading…</p></div>
           </div>
 
-          <div class="card form-card" id="papers-card" style="display: none; margin-top: 16px;">
+          <div class="card dashboard-panel" id="kobo-card" style="display: none;">
+            <h3>KoboToolbox data</h3>
+            <p class="small">Field data from KoboToolbox, one Google Sheet per form — updated automatically every morning at 7:00 AM. Team members only; not shown on the public pages.</p>
+            <div id="kobo-list"><p class="meta">Loading…</p></div>
+          </div>
+
+          <div class="card dashboard-panel" id="papers-card" style="display: none;">
             <h3 id="papers-heading">My submitted papers</h3>
             <p class="small" id="papers-note">Papers you are listed on, with their latest journal status. Admins see all submitted papers. Updates come from the PI — to correct a status, email the PI.</p>
             <div id="papers-list"><p class="meta">Loading…</p></div>
+            </div>
           </div>
 
-          <div class="card form-card" style="margin-top: 16px;">
+          <div class="dashboard-forms-grid">
+          <div class="card form-card dashboard-form-panel">
             <h3>Update your details</h3>
             <p class="small">Edit the fields below, then send the update. It goes to the PI by email for approval — nothing changes on the site until then.</p>
             <form id="edit-form">
@@ -100,7 +131,7 @@
             </form>
           </div>
 
-          <div class="card form-card" style="margin-top: 16px;">
+          <div class="card form-card dashboard-form-panel">
             <h3>Change your password</h3>
             <p class="small">Only you can change your password here. If you forget it, ask the PI or an admin to reset it for you.</p>
             <form id="password-form">
@@ -114,9 +145,10 @@
               <p class="form-error" id="password-error" role="alert"></p>
               <p class="small" id="password-ok" style="display: none; color: #0a7a5c;">Your password has been changed.</p>
             </form>
+            </div>
           </div>
 
-          <div class="card form-card" id="admin-card" style="display: none; margin-top: 16px;">
+          <div class="card dashboard-panel dashboard-admin-panel" id="admin-card" style="display: none;">
             <h3>Admin</h3>
             <p class="small">You are an admin. You can reset any member's password from the Supabase dashboard: <a href="https://supabase.com/dashboard/project/jpbdsrqfigyapistvypc/auth/users" target="_blank" rel="noopener">Authentication → Users</a> — open a member, then “Reset password”. Members can also change their own password here.</p>
           </div>
@@ -185,6 +217,11 @@
     var currentName = "";
     var currentEmail = "";
 
+    function setDashStat(id, value) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
     function cvHTML(cv) {
       var v = (cv || "").trim();
       if (!v) return "<span class=\"meta\">No CV added yet — add a link or a short summary below.</span>";
@@ -222,20 +259,43 @@
         }
       });
       items.sort(function (a, b) { return a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0; });
+      setDashStat("dash-stat-projects", items.length);
       if (items.length) {
-        html += "<h3>Research projects</h3><ul class=\"suggestion-list\">" + items.map(function (it) {
-          var bits = "<strong>" + esc(it.ref) + "</strong> — " +
-            (it.drive ? "<a href=\"" + esc(it.drive) + "\" target=\"_blank\" rel=\"noopener\">Drive folder →</a>" : "<span class=\"meta\">No Drive folder yet</span>") +
-            (it.wa ? " · <a href=\"" + esc(it.wa) + "\" target=\"_blank\" rel=\"noopener\">WhatsApp group →</a>" : "");
-          return "<li>" + bits + "</li>";
-        }).join("") + "</ul>";
+        html += "<h4 class=\"dashboard-subhead\">Research projects</h4><div class=\"dashboard-item-grid\">" + items.map(function (it) {
+          return "<article class=\"dashboard-item\"><h5>" + esc(it.ref) + "</h5>" +
+            "<div class=\"dashboard-item-actions\">" +
+            (it.drive ? "<a class=\"dashboard-chip\" href=\"" + esc(it.drive) + "\" target=\"_blank\" rel=\"noopener\">Drive folder</a>" : "<span class=\"dashboard-chip dashboard-chip-muted\">No Drive folder yet</span>") +
+            (it.wa ? "<a class=\"dashboard-chip dashboard-chip-wa\" href=\"" + esc(it.wa) + "\" target=\"_blank\" rel=\"noopener\">WhatsApp group</a>" : "") +
+            "</div></article>";
+        }).join("") + "</div>";
       }
       if (pubLinks.length) {
-        html += "<h3>Manuscripts under review</h3><ul class=\"suggestion-list\">" + pubLinks.map(function (r) {
-          return "<li><a href=\"" + esc(r.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(r.ref) + " — Drive folder →</a></li>";
-        }).join("") + "</ul>";
+        html += "<h4 class=\"dashboard-subhead\">Manuscripts under review</h4><div class=\"dashboard-item-grid\">" + pubLinks.map(function (r) {
+          return "<article class=\"dashboard-item\"><h5>" + esc(r.ref) + "</h5>" +
+            "<div class=\"dashboard-item-actions\"><a class=\"dashboard-chip\" href=\"" + esc(r.url) + "\" target=\"_blank\" rel=\"noopener\">Drive folder</a></div></article>";
+        }).join("") + "</div>";
       }
       list.innerHTML = html || "<p class=\"meta\">No Drive folders linked yet.</p>";
+      card.style.display = "block";
+    }
+
+    // KoboToolbox data sheets (members only): from the Supabase kobo_sheets
+    // table. These sheets hold participants' answers with GPS, so they are
+    // never rendered on a public page — dashboard only, after login.
+    function renderKoboSheets(rows) {
+      var card = document.getElementById("kobo-card");
+      var list = document.getElementById("kobo-list");
+      if (!card || !list) return;
+      setDashStat("dash-stat-kobo", rows ? rows.length : 0);
+      if (!rows || !rows.length) {
+        list.innerHTML = "<p class=\"meta\">No KoboToolbox sheets linked yet.</p>";
+        card.style.display = "block";
+        return;
+      }
+      list.innerHTML = "<div class=\"dashboard-item-grid dashboard-item-grid-compact\">" + rows.map(function (r) {
+        return "<article class=\"dashboard-item\"><h5>" + esc(r.title) + "</h5>" +
+          "<div class=\"dashboard-item-actions\"><a class=\"dashboard-chip\" href=\"" + esc(r.url) + "\" target=\"_blank\" rel=\"noopener\">Open Google Sheet</a></div></article>";
+      }).join("") + "</div>";
       card.style.display = "block";
     }
 
@@ -254,6 +314,7 @@
           return String(m || "").trim().toLowerCase() === currentEmail.toLowerCase();
         });
       });
+      setDashStat("dash-stat-papers", mine.length);
       if (heading) heading.textContent = isAdmin ? "All submitted papers (admin view)" : "My submitted papers";
       if (!mine.length) {
         list.innerHTML = "<p class=\"meta\">No papers linked to your login yet — ask the PI to add you to a paper.</p>";
@@ -264,15 +325,16 @@
       PAPER_STATUS_ORDER.forEach(function (status) {
         var group = mine.filter(function (p) { return p.status === status; });
         if (!group.length) return;
-        html += "<h3>" + esc(status) + " (" + group.length + ")</h3><ul class=\"suggestion-list\">" + group.map(function (p) {
-          var bits = "<strong>" + esc(p.title) + "</strong><br>" +
-            "<span class=\"meta\">" + esc(p.journal || "") +
-            (p.msid ? " · " + esc(p.msid) : "") +
-            (p.submitted ? " · submitted " + esc(p.submitted) : "") + "</span>" +
-            (p.detail ? "<br>" + esc(p.detail) : "") +
-            (p.link ? "<br><a href=\"" + esc(p.link) + "\" target=\"_blank\" rel=\"noopener\">Open link →</a>" : "");
-          return "<li>" + bits + "</li>";
-        }).join("") + "</ul>";
+        html += "<h4 class=\"dashboard-subhead\">" + esc(status) + " (" + group.length + ")</h4>" +
+          "<div class=\"dashboard-item-grid dashboard-item-grid-compact\">" + group.map(function (p) {
+            return "<article class=\"dashboard-item dashboard-paper-item\"><h5>" + esc(p.title) + "</h5>" +
+              "<p class=\"meta\">" + esc(p.journal || "") +
+              (p.msid ? " · " + esc(p.msid) : "") +
+              (p.submitted ? " · submitted " + esc(p.submitted) : "") + "</p>" +
+              (p.detail ? "<p>" + esc(p.detail) + "</p>" : "") +
+              (p.link ? "<div class=\"dashboard-item-actions\"><a class=\"dashboard-chip\" href=\"" + esc(p.link) + "\" target=\"_blank\" rel=\"noopener\">Open link</a></div>" : "") +
+              "</article>";
+          }).join("") + "</div>";
       });
       list.innerHTML = html;
       card.style.display = "block";
@@ -289,8 +351,11 @@
         ? "<img src=\"" + esc(photo) + "\" alt=\"Photo of " + esc(name) + "\">"
         : "<span class=\"team-initials\" aria-hidden=\"true\">" + esc(initials(name)) + "</span>";
       document.getElementById("profile-head").innerHTML = visual +
-        "<div><h3>" + esc(name) + "</h3><p class=\"meta\">" +
-        esc(pub.role || "Team member") + " · " + esc(pub.group || "") + "</p></div>";
+        "<div class=\"dashboard-identity\"><p class=\"dashboard-eyebrow\">Your D2D role</p>" +
+        "<h3>" + esc(name) + "</h3>" +
+        "<p class=\"dashboard-role\">" + esc(pub.role || "Team member") + "</p>" +
+        (pub.group ? "<p class=\"dashboard-group\">" + esc(pub.group) + "</p>" : "") +
+        "</div>";
       var email = (priv.email || currentEmail || "").trim();
       var linkedin = (priv.linkedin || "").trim();
       var note = (priv.note || "").trim();
@@ -300,6 +365,7 @@
         (note ? "Note: " + esc(note) : "<span class=\"meta\">No note yet.</span>");
       document.getElementById("profile-cv").innerHTML = cvHTML(priv.cv);
       var sugg = Array.isArray(priv.suggestions) ? priv.suggestions.filter(function (s) { return String(s || "").trim(); }) : [];
+      setDashStat("dash-stat-suggestions", sugg.length);
       document.getElementById("profile-suggestions").innerHTML = sugg.length
         ? "<ul class=\"suggestion-list\">" + sugg.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>"
         : "<p class=\"meta\">No suggestions yet.</p>";
@@ -337,13 +403,15 @@
           supabaseClient.from("members").select("name,linkedin,note,cv,suggestions,is_admin").eq("email", currentEmail).maybeSingle(),
           supabaseClient.from("papers").select("title,journal,link,msid,status,submitted,detail,members"),
           supabaseClient.from("drive_links").select("kind,ref,url").order("ref"),
-          supabaseClient.from("whatsapp_links").select("ref,url").order("ref")
+          supabaseClient.from("whatsapp_links").select("ref,url").order("ref"),
+          supabaseClient.from("kobo_sheets").select("title,url").order("title")
         ]).then(function (results) {
             teamPublic = results[0] || [];
             var memberRow = results[1] && results[1].data;
             papersData = (results[2] && results[2].data) || [];
             var driveRows = (results[3] && results[3].data) || [];
             var waRows = (results[4] && results[4].data) || [];
+            var koboRows = (results[5] && results[5].data) || [];
             if (!memberRow) {
               failGate("Your account is not matched to a team member yet — please ask the PI to link your email.");
               return;
@@ -355,6 +423,7 @@
             }
             showMember(name, memberRow);
             renderDriveFolders(driveRows, waRows);
+            renderKoboSheets(koboRows);
             // Admins see all submitted papers; other members see only their own.
             var isAdmin = !!memberRow.is_admin;
             if (isAdmin) {
@@ -449,5 +518,6 @@
       }
     });
   </script>
+  <script src="pwa.js" defer></script>
 </body>
 </html>
