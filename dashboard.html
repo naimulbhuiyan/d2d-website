@@ -67,6 +67,7 @@
 
         <div id="profile-area" style="display: none;">
           <div class="card dashboard-profile-card">
+            <p class="dashboard-greeting" id="dash-greeting"></p>
             <div class="dashboard-profile" id="profile-head"></div>
             <div class="dashboard-stats" aria-label="Dashboard summary">
               <div class="dashboard-stat"><strong id="dash-stat-projects">—</strong><span>Project workspaces</span></div>
@@ -88,6 +89,51 @@
                 <div id="profile-suggestions"></div>
               </div>
             </div>
+          </div>
+
+          <nav class="quick-actions" aria-label="Quick actions">
+            <a href="#instructions-card">Instructions</a>
+            <a href="#drive-card">Projects</a>
+            <a href="#kobo-card">Kobo data</a>
+            <a href="#papers-card">Papers</a>
+          </nav>
+
+          <div class="card dashboard-panel dashboard-panel-wide instructions-panel" id="instructions-card" style="display: none;">
+            <h3>Instructions</h3>
+            <p class="small">From your coordinators — check here every day. New instructions from the last 3 days are highlighted.</p>
+            <div id="instruction-list" class="instruction-list"><p class="meta">Loading…</p></div>
+            <form id="instruction-form" class="instruction-form" style="display: none;">
+              <h4>Give an instruction</h4>
+              <p class="small">Coordinators and admins only. It appears here for every member, and you can send it to WhatsApp right after posting.</p>
+              <label for="instruction-project">Project</label>
+              <select id="instruction-project" name="project">
+                <option value="All team">All team</option>
+                <option>RCT</option>
+                <option>Slum</option>
+                <option>DayCare</option>
+                <option>Social Media</option>
+                <option>Rohinga</option>
+                <option>Systematic Review</option>
+                <option>Mental Health (DGME)</option>
+                <option>Antibiotic</option>
+                <option>Meseal</option>
+                <option>Mics Data</option>
+                <option>HIV Analysis</option>
+                <option>Myopia</option>
+                <option>Nipah Virus Analysis</option>
+                <option>Child Data Analysis</option>
+                <option>Rohingya: Waterborne disease</option>
+              </select>
+              <label for="instruction-title">Title</label>
+              <input type="text" id="instruction-title" name="title" placeholder="e.g. Upload this week's data" required maxlength="140">
+              <label for="instruction-body">Instruction</label>
+              <textarea id="instruction-body" name="body" placeholder="Write the instruction for the team…" required maxlength="2000"></textarea>
+              <div class="dashboard-actions">
+                <button class="btn btn-teal" type="submit">Post instruction</button>
+              </div>
+              <p class="form-error" id="instruction-error" role="alert"></p>
+              <div class="instruction-ok" id="instruction-ok"></div>
+            </form>
           </div>
 
           <div class="dashboard-work-grid">
@@ -216,6 +262,9 @@
     var teamPublic = [];
     var currentName = "";
     var currentEmail = "";
+    var instructionsData = [];
+    var canPostInstructions = false;
+    var isAdminUser = false;
 
     function setDashStat(id, value) {
       var el = document.getElementById(id);
@@ -340,10 +389,81 @@
       card.style.display = "block";
     }
 
+    // Coordinator instructions (members only): from the Supabase
+    // instructions table. Coordinators and admins post; every member reads.
+    // The WhatsApp button opens WhatsApp with the text ready — the
+    // coordinator picks the group and sends it themselves.
+    function instructionWhatsAppURL(ins) {
+      var text = "D2D instruction" + (ins.project ? " — " + ins.project : "") + "\n\n" +
+        ins.title + "\n" + ins.body + "\n\n— " + ins.author_name + ", Data 2 Decision" +
+        "\nDashboard: https://d2d-7k4.pages.dev/dashboard.html";
+      return "https://wa.me/?text=" + encodeURIComponent(text);
+    }
+    function instructionWhen(iso) {
+      var d = new Date(iso);
+      var now = new Date();
+      var startOfDay = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()); };
+      var days = Math.round((startOfDay(now) - startOfDay(d)) / 86400000);
+      var time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      if (days <= 0) return "Today, " + time;
+      if (days === 1) return "Yesterday, " + time;
+      if (days < 7) return days + " days ago";
+      return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+    }
+    function renderInstructions() {
+      var card = document.getElementById("instructions-card");
+      var list = document.getElementById("instruction-list");
+      var form = document.getElementById("instruction-form");
+      if (!card || !list) return;
+      if (form) form.style.display = canPostInstructions ? "block" : "none";
+      if (!instructionsData.length) {
+        list.innerHTML = "<p class=\"meta\">No instructions yet." +
+          (canPostInstructions ? " Post the first one below." : " Your coordinators will post here.") + "</p>";
+        card.style.display = "block";
+        return;
+      }
+      var threeDaysAgo = Date.now() - 3 * 24 * 60 * 60 * 1000;
+      list.innerHTML = instructionsData.map(function (ins) {
+        var isNew = new Date(ins.created_at).getTime() >= threeDaysAgo;
+        var canDelete = isAdminUser ||
+          String(ins.author_email || "").toLowerCase() === currentEmail.toLowerCase();
+        return "<article class=\"instruction-card" + (isNew ? " is-new" : "") + "\">" +
+          "<div class=\"instruction-meta\">" +
+          (ins.project ? "<span class=\"instruction-project\">" + esc(ins.project) + "</span>" : "") +
+          (isNew ? "<span class=\"instruction-new-badge\">New</span>" : "") +
+          "<span>" + esc(ins.author_name) + " · " + esc(instructionWhen(ins.created_at)) + "</span></div>" +
+          "<h4>" + esc(ins.title) + "</h4>" +
+          "<p>" + esc(ins.body) + "</p>" +
+          "<div class=\"instruction-actions\">" +
+          "<a class=\"btn-wa\" href=\"" + instructionWhatsAppURL(ins) + "\" target=\"_blank\" rel=\"noopener\">Send to WhatsApp</a>" +
+          (canDelete ? "<button type=\"button\" class=\"instruction-delete\" data-delete-instruction=\"" + esc(ins.id) + "\">Delete</button>" : "") +
+          "</div></article>";
+      }).join("");
+      list.querySelectorAll("[data-delete-instruction]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-delete-instruction");
+          if (!window.confirm("Delete this instruction for everyone?")) return;
+          supabaseClient.from("instructions").delete().eq("id", id).then(function (res) {
+            if (res.error) { window.alert("Could not delete — please try again."); return; }
+            instructionsData = instructionsData.filter(function (i) { return i.id !== id; });
+            renderInstructions();
+          });
+        });
+      });
+      card.style.display = "block";
+    }
+
     function showMember(name, priv) {
       currentName = name;
       var area = document.getElementById("profile-area");
       if (!name) { area.style.display = "none"; return; }
+      var now = new Date();
+      var hour = now.getHours();
+      var greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+      var firstName = String(name || "").replace(/^(Dr\.?|Prof\.?|Md\.?)\s+/i, "").split(/\s+/)[0];
+      document.getElementById("dash-greeting").textContent =
+        greeting + ", " + firstName + " · " +
+        now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" });
       var pub = teamPublic.find(function (m) { return m.name === name; }) || {};
       priv = priv || {};
       var photo = (pub.photo || "").trim();
@@ -400,11 +520,12 @@
         // from Supabase (authenticated read) — no private JSON files any more.
         Promise.all([
           loadJSON("data/team.json"),
-          supabaseClient.from("members").select("name,linkedin,note,cv,suggestions,is_admin").eq("email", currentEmail).maybeSingle(),
+          supabaseClient.from("members").select("name,linkedin,note,cv,suggestions,is_admin,team_role").eq("email", currentEmail).maybeSingle(),
           supabaseClient.from("papers").select("title,journal,link,msid,status,submitted,detail,members"),
           supabaseClient.from("drive_links").select("kind,ref,url").order("ref"),
           supabaseClient.from("whatsapp_links").select("ref,url").order("ref"),
-          supabaseClient.from("kobo_sheets").select("title,url").order("title")
+          supabaseClient.from("kobo_sheets").select("title,url").order("title"),
+          supabaseClient.from("instructions").select("id,title,body,project,author_name,author_email,created_at").order("created_at", { ascending: false }).limit(30)
         ]).then(function (results) {
             teamPublic = results[0] || [];
             var memberRow = results[1] && results[1].data;
@@ -412,6 +533,7 @@
             var driveRows = (results[3] && results[3].data) || [];
             var waRows = (results[4] && results[4].data) || [];
             var koboRows = (results[5] && results[5].data) || [];
+            instructionsData = (results[6] && results[6].data) || [];
             if (!memberRow) {
               failGate("Your account is not matched to a team member yet — please ask the PI to link your email.");
               return;
@@ -430,12 +552,59 @@
               document.getElementById("admin-card").style.display = "block";
             }
             renderPapers(isAdmin);
+            isAdminUser = isAdmin;
+            canPostInstructions = isAdmin || memberRow.team_role === "Coordinator" ||
+              ((teamPublic.find(function (m) { return m.name === name; }) || {}).group === "Coordinators");
+            renderInstructions();
           })
           .catch(function () {
             failGate("Member details could not be loaded. Please try again later.");
           });
       });
     }
+
+    document.getElementById("instruction-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var errEl = document.getElementById("instruction-error");
+      var okEl = document.getElementById("instruction-ok");
+      errEl.classList.remove("show");
+      errEl.textContent = "";
+      okEl.classList.remove("show");
+      okEl.innerHTML = "";
+      if (!supabaseClient || !canPostInstructions) {
+        errEl.textContent = "Only coordinators and admins can post instructions.";
+        errEl.classList.add("show");
+        return;
+      }
+      var ins = {
+        title: document.getElementById("instruction-title").value.trim(),
+        body: document.getElementById("instruction-body").value.trim(),
+        project: document.getElementById("instruction-project").value,
+        author_name: currentName,
+        author_email: currentEmail
+      };
+      if (!ins.title || !ins.body) {
+        errEl.textContent = "Please write a title and the instruction.";
+        errEl.classList.add("show");
+        return;
+      }
+      supabaseClient.from("instructions").insert(ins).select().single().then(function (res) {
+        if (res.error || !res.data) {
+          errEl.textContent = "Could not post — please check your connection and try again.";
+          errEl.classList.add("show");
+          return;
+        }
+        instructionsData.unshift(res.data);
+        document.getElementById("instruction-title").value = "";
+        document.getElementById("instruction-body").value = "";
+        renderInstructions();
+        okEl.innerHTML = "Posted — every member can see it now. " +
+          "<a class=\"btn-wa\" href=\"" + instructionWhatsAppURL(res.data) +
+          "\" target=\"_blank\" rel=\"noopener\">Send this to WhatsApp</a>";
+        okEl.classList.add("show");
+        document.getElementById("instructions-card").scrollIntoView({ behavior: "smooth" });
+      });
+    });
 
     document.getElementById("edit-form").addEventListener("submit", function (e) {
       e.preventDefault();
