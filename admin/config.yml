@@ -259,3 +259,33 @@ collections:
               - { label: "Speaker", name: "speaker", widget: "string", required: false }
               - { label: "Description", name: "description", widget: "text", required: false }
               - { label: "Link", name: "link", widget: "string", required: false, hint: "Facebook post link" }
+
+  - name: "gallery"
+    label: "Training Gallery"
+    files:
+      - file: "data/gallery.json"
+        label: "Training gallery photos"
+        name: "gallery"
+        fields:
+          - label: "Photos"
+            name: "items"
+            widget: "list"
+            fields:
+              - { label: "Photo", name: "photo", widget: "image" }
+              - { label: "Caption", name: "caption", widget: "string", required: false }
+
+  - name: "certificates"
+    label: "Students & Certificates"
+    files:
+      - file: "data/certificates.json"
+        label: "Students and certificates"
+        name: "certificates"
+        fields:
+          - label: "Students"
+            name: "items"
+            widget: "list"
+            fields:
+              - { label: "Student ID", name: "id", widget: "string", required: false }
+              - { label: "Name", name: "name", widget: "string" }
+              - { label: "Session / course", name: "session", widget: "string", required: false }
+              - { label: "Certificate Drive file ID", name: "fileId", widget: "string", required: false, hint: "From the Drive share link; file must be anyone-with-link" }

@@ -249,10 +249,10 @@ function renderTraining(list) {
     const photo = (t.photo || "").trim();
     const visual = photo ? `<img class="training-photo" src="${esc(photo)}" alt="Photo: ${esc(t.title)}" loading="lazy">` : "";
     const link = (t.link || "").trim();
-    const enrol = "mailto:data2decision20@gmail.com?subject=" + encodeURIComponent("Training enrolment: " + t.title);
+    const enrol = "https://docs.google.com/forms/d/e/1FAIpQLSe6lm3_7GBp_FuJWAgTP-WRGcfaljVyIpTnXDihd2e4Zv0vBg/viewform";
     const linkHtml = link
       ? `<p><a href="${esc(link)}" target="_blank" rel="noopener">${esc(t.linkLabel || "Learn more")} →</a></p>`
-      : `<p><a href="${enrol}">Enrol — request access →</a></p>`;
+      : `<p><a href="${enrol}" target="_blank" rel="noopener">Register for this training →</a></p>`;
     return `
     <article class="card">
       ${visual}
@@ -281,6 +281,48 @@ function renderSessions(list) {
       ${linkHtml}
     </article>`;
   }).join("");
+}
+
+
+function renderGallery(list) {
+  document.querySelectorAll(".gallery-strip").forEach((el) => {
+    el.innerHTML = list.map((g) => `
+      <figure class="gallery-item">
+        <img src="${esc(g.photo)}" alt="${esc(g.caption || "D2D training")}" loading="lazy">
+        <figcaption>${esc(g.caption || "")}</figcaption>
+      </figure>`).join("");
+  });
+}
+
+function renderCertificates(list) {
+  const el = document.getElementById("certificate-list");
+  if (!el) return;
+  const draw = (rows) => {
+    el.innerHTML = rows.length ? rows.map((c) => {
+      const fid = (c.fileId || "").trim();
+      const actions = fid
+        ? `<a href="https://drive.google.com/file/d/${esc(fid)}/view" target="_blank" rel="noopener">Verify</a>
+           <a href="https://drive.google.com/uc?export=download&id=${esc(fid)}">Download certificate</a>`
+        : `<span class="small">Certificate pending</span>`;
+      return `
+      <div class="cert-row">
+        <span class="cert-id">${esc(c.id || "—")}</span>
+        <span class="cert-name">${esc(c.name)}</span>
+        <span class="cert-session">${esc(c.session || "")}</span>
+        <span class="cert-actions">${actions}</span>
+      </div>`;
+    }).join("") : `<p class="small">No student found. Check the ID or name and try again.</p>`;
+  };
+  draw(list);
+  const input = document.getElementById("certificate-search");
+  if (input) {
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      draw(!q ? list : list.filter((c) =>
+        String(c.id || "").toLowerCase() === q ||
+        (c.name || "").toLowerCase().includes(q)));
+    });
+  }
 }
 
 function renderCollaborations(list) {
@@ -395,6 +437,15 @@ document.addEventListener("DOMContentLoaded", () => {
     loadJSON("data/sessions.json").then(renderSessions).catch(() => {
       const el = document.getElementById("session-list");
       if (el) el.innerHTML = "<p>Sessions could not be loaded.</p>";
+    });
+  }
+    if (document.querySelector(".gallery-strip")) {
+    loadJSON("data/gallery.json").then(renderGallery).catch(() => {});
+  }
+  if (has("certificate-list")) {
+    loadJSON("data/certificates.json").then(renderCertificates).catch(() => {
+      const el = document.getElementById("certificate-list");
+      if (el) el.innerHTML = "<p>Student list could not be loaded.</p>";
     });
   }
   if (has("collab-list")) {

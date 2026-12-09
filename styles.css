@@ -545,3 +545,22 @@ img { max-width: 100%; }
   .main-nav a { white-space: normal; padding: 12px 14px; border-radius: 10px; font-size: 1rem; }
   .main-nav a.nav-settings { justify-content: flex-start; }
 }
+
+/* Training gallery + certificates (2026-12-09) */
+.gallery-strip { display: flex; gap: 14px; overflow-x: auto; padding: 6px 2px 14px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.gallery-item { flex: 0 0 auto; width: 280px; margin: 0; scroll-snap-align: start; }
+.gallery-item img { width: 280px; height: 210px; object-fit: cover; border-radius: 14px; display: block; background: var(--teal-100); }
+.gallery-item figcaption { font-size: .85rem; color: var(--muted); margin-top: 8px; line-height: 1.35; }
+.cert-search { width: 100%; max-width: 480px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; font: inherit; margin: 8px 0 18px; }
+.cert-row { display: grid; grid-template-columns: 64px 1fr 1.2fr auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; background: #fff; }
+.cert-id { font-weight: 800; color: var(--teal-900); }
+.cert-name { font-weight: 700; }
+.cert-session { color: var(--muted); font-size: .92rem; }
+.cert-actions { display: flex; gap: 14px; white-space: nowrap; font-weight: 700; }
+@media (max-width: 820px) {
+  .gallery-item, .gallery-item img { width: 230px; }
+  .gallery-item img { height: 172px; }
+  .cert-row { grid-template-columns: 48px 1fr; }
+  .cert-session { grid-column: 2; }
+  .cert-actions { grid-column: 2; }
+}
