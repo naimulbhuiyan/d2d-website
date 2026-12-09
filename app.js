@@ -306,19 +306,17 @@ function renderCertificates(list) {
         : `<span class="small">Certificate pending</span>`;
       return `
       <div class="cert-row">
-        <span class="cert-id">${esc(c.id || "—")}</span>
-        <span class="cert-name">${esc(c.name)}</span>
-        <span class="cert-session">${esc(c.session || "")}</span>
+        <span class="cert-id">Student ID: ${esc(c.id || "—")}</span>
         <span class="cert-actions">${actions}</span>
       </div>`;
     }).join("") : `<p class="small">No student found. Check the ID or name and try again.</p>`;
   };
-  draw(list);
+  el.innerHTML = `<p class="small">Enter your student ID above to verify and download your certificate.</p>`;
   const input = document.getElementById("certificate-search");
   if (input) {
     input.addEventListener("input", () => {
       const q = input.value.trim().toLowerCase();
-      draw(!q ? list : list.filter((c) =>
+      draw(!q ? [] : list.filter((c) =>
         String(c.id || "").toLowerCase() === q ||
         (c.name || "").toLowerCase().includes(q)));
     });
