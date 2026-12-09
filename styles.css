@@ -87,7 +87,7 @@ img { max-width: 100%; }
 }
 .hero-logo {
   height: 148px; width: 148px; object-fit: contain;
-  background: #fff; border-radius: 50%; padding: 26px; box-sizing: border-box;
+  background: #fff; border-radius: 32px; padding: 14px; box-sizing: border-box;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
 }
 .hero-eyebrow {
