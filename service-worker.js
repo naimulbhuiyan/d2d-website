@@ -1,4 +1,4 @@
-const CACHE_NAME = 'd2d-pwa-v8';
+const CACHE_NAME = 'd2d-pwa-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
