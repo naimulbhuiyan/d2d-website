@@ -222,3 +222,40 @@ collections:
               - { label: "Description", name: "description", widget: "text" }
               - { label: "Photo", name: "photo", widget: "image", required: false, hint: "Photo from the Facebook post" }
               - { label: "Facebook link", name: "link", widget: "string", required: false, hint: "Link to the Facebook post" }
+
+  - name: "training"
+    label: "Training"
+    files:
+      - file: "data/training.json"
+        label: "Training tracks"
+        name: "training"
+        fields:
+          - label: "Training tracks"
+            name: "items"
+            widget: "list"
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Tag", name: "tag", widget: "string", required: false, hint: "e.g. Free online · Beginner to advanced" }
+              - { label: "Photo", name: "photo", widget: "image", required: false }
+              - { label: "Description", name: "description", widget: "text", required: false }
+              - { label: "Topics", name: "topics", widget: "string", required: false, hint: "Topics separated by ·" }
+              - { label: "Link", name: "link", widget: "string", required: false }
+              - { label: "Link label", name: "linkLabel", widget: "string", required: false }
+
+  - name: "sessions"
+    label: "D2D Sessions"
+    files:
+      - file: "data/sessions.json"
+        label: "D2D sessions"
+        name: "sessions"
+        fields:
+          - label: "Sessions"
+            name: "items"
+            widget: "list"
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Status", name: "status", widget: "select", options: ["Upcoming session", "Previous session"] }
+              - { label: "Date", name: "date", widget: "string", required: false, hint: "e.g. 15 Dec 2026, 8:00 PM" }
+              - { label: "Speaker", name: "speaker", widget: "string", required: false }
+              - { label: "Description", name: "description", widget: "text", required: false }
+              - { label: "Link", name: "link", widget: "string", required: false, hint: "Facebook post link" }

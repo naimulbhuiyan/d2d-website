@@ -1,10 +1,11 @@
-const CACHE_NAME = 'd2d-pwa-v2';
+const CACHE_NAME = 'd2d-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './research.html',
   './development.html',
   './student-lab.html',
+  './training.html',
   './styles.css',
   './app.js',
   './pwa.js',

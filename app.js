@@ -241,6 +241,45 @@ function renderDevelopment(list) {
     </article>`).join("");
 }
 
+
+function renderTraining(list) {
+  const el = document.getElementById("training-list");
+  if (!el) return;
+  el.innerHTML = list.map((t) => {
+    const photo = (t.photo || "").trim();
+    const visual = photo ? `<img class="training-photo" src="${esc(photo)}" alt="Photo: ${esc(t.title)}" loading="lazy">` : "";
+    const link = (t.link || "").trim();
+    const linkHtml = link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener">${esc(t.linkLabel || "Learn more")} →</a></p>` : "";
+    return `
+    <article class="card">
+      ${visual}
+      <span class="tag">${esc(t.tag || "Training")}</span>
+      <h3>${esc(t.title)}</h3>
+      <p>${esc(t.description || "")}</p>
+      <p class="meta">${esc(t.topics || "")}</p>
+      ${linkHtml}
+    </article>`;
+  }).join("");
+}
+
+
+function renderSessions(list) {
+  const el = document.getElementById("session-list");
+  if (!el) return;
+  el.innerHTML = list.map((s) => {
+    const link = (s.link || "").trim();
+    const linkHtml = link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener">Session post →</a></p>` : "";
+    return `
+    <article class="card">
+      <span class="tag">${esc(s.status || "Session")} · ${esc(s.date || "")}</span>
+      <h3>${esc(s.title)}</h3>
+      <p class="meta">${esc(s.speaker || "")}</p>
+      <p>${esc(s.description || "")}</p>
+      ${linkHtml}
+    </article>`;
+  }).join("");
+}
+
 function renderCollaborations(list) {
   const el = document.getElementById("collab-list");
   if (!el) return;
@@ -341,6 +380,18 @@ document.addEventListener("DOMContentLoaded", () => {
     loadJSON("data/experts.json").then(renderExperts).catch(() => {
       const el = document.getElementById("expert-list");
       if (el) el.innerHTML = "<p>Experts could not be loaded.</p>";
+    });
+  }
+    if (has("training-list")) {
+    loadJSON("data/training.json").then(renderTraining).catch(() => {
+      const el = document.getElementById("training-list");
+      if (el) el.innerHTML = "<p>Training tracks could not be loaded.</p>";
+    });
+  }
+    if (has("session-list")) {
+    loadJSON("data/sessions.json").then(renderSessions).catch(() => {
+      const el = document.getElementById("session-list");
+      if (el) el.innerHTML = "<p>Sessions could not be loaded.</p>";
     });
   }
   if (has("collab-list")) {
