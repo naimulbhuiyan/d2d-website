@@ -249,7 +249,10 @@ function renderTraining(list) {
     const photo = (t.photo || "").trim();
     const visual = photo ? `<img class="training-photo" src="${esc(photo)}" alt="Photo: ${esc(t.title)}" loading="lazy">` : "";
     const link = (t.link || "").trim();
-    const linkHtml = link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener">${esc(t.linkLabel || "Learn more")} →</a></p>` : "";
+    const enrol = "mailto:data2decision20@gmail.com?subject=" + encodeURIComponent("Training enrolment: " + t.title);
+    const linkHtml = link
+      ? `<p><a href="${esc(link)}" target="_blank" rel="noopener">${esc(t.linkLabel || "Learn more")} →</a></p>`
+      : `<p><a href="${enrol}">Enrol — request access →</a></p>`;
     return `
     <article class="card">
       ${visual}

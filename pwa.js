@@ -96,7 +96,43 @@
     // iOS Safari never fires beforeinstallprompt — offer the manual route.
     if (isIOS && !isStandalone) showInstallUI();
     buildBottomNav();
+    buildMenuToggle();
   });
+
+
+  // Mobile hamburger menu: toggle the header nav as a dropdown panel.
+  function buildMenuToggle() {
+    var header = document.querySelector(".site-header");
+    var inner = document.querySelector(".header-inner");
+    var nav = document.querySelector(".main-nav");
+    if (!header || !inner || !nav || document.getElementById("menu-toggle")) return;
+    var btn = document.createElement("button");
+    btn.id = "menu-toggle";
+    btn.className = "menu-toggle";
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Open menu");
+    btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>';
+    inner.appendChild(btn);
+    function setOpen(open) {
+      header.classList.toggle("nav-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    }
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setOpen(!header.classList.contains("nav-open"));
+    });
+    nav.addEventListener("click", function (e) {
+      if (e.target.closest("a")) setOpen(false);
+    });
+    document.addEventListener("click", function (e) {
+      if (header.classList.contains("nav-open") && !header.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setOpen(false);
+    });
+  }
 
   // Mobile bottom navigation (app-style). Visible on small screens only;
   // the header nav stays for desktop.
