@@ -1,4 +1,4 @@
-const CACHE_NAME = 'd2d-pwa-v12';
+const CACHE_NAME = 'd2d-pwa-v13';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,11 +10,11 @@ const CORE_ASSETS = [
   './app.js',
   './pwa.js',
   './manifest.webmanifest',
-  './assets/favicon.png',
+  './assets/favicon-v2.png',
   './assets/logo.png',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
-  './assets/apple-touch-icon.png'
+  './assets/icon-192-v2.png',
+  './assets/icon-512-v2.png',
+  './assets/apple-touch-icon-v2.png'
 ];
 const PRIVATE_PATHS = ['/login.html', '/dashboard.html', '/admin/', '/api/'];
 
