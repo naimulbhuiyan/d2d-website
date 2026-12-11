@@ -127,6 +127,12 @@
               </select>
               <label for="instruction-title">Title</label>
               <input type="text" id="instruction-title" name="title" placeholder="e.g. Upload this week's data" required maxlength="140">
+              <div id="instruction-priority-row" style="display: none;">
+                <label style="display:flex;align-items:center;gap:8px;font-weight:800;color:#b91c1c;">
+                  <input type="checkbox" id="instruction-high-priority" style="width:auto;">
+                  🔴 Mark as HIGH PRIORITY work (admin only)
+                </label>
+              </div>
               <label for="instruction-body">Instruction</label>
               <textarea id="instruction-body" name="body" placeholder="Write the instruction for the team…" required maxlength="2000"></textarea>
               <div class="dashboard-actions">
@@ -396,8 +402,9 @@
     // The WhatsApp button opens WhatsApp with the text ready — the
     // coordinator picks the group and sends it themselves.
     function instructionWhatsAppURL(ins) {
-      var text = "D2D instruction" + (ins.project ? " — " + ins.project : "") + "\n\n" +
-        ins.title + "\n" + ins.body + "\n\n— " + ins.author_name + ", Data 2 Decision" +
+      var text = (isHighPriority(ins) ? "🔴 HIGH PRIORITY WORK\n" : "") +
+        "D2D instruction" + (ins.project ? " — " + ins.project : "") + "\n\n" +
+        cleanTitle(ins) + "\n" + ins.body + "\n\n— " + ins.author_name + ", Data 2 Decision" +
         "\nDashboard: https://d2d-7k4.pages.dev/dashboard.html";
       return "https://wa.me/?text=" + encodeURIComponent(text);
     }
@@ -412,12 +419,22 @@
       if (days < 7) return days + " days ago";
       return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
     }
+    var ADMIN_EMAILS = ["ni19862020@gmail.com", "mdnazmulhaider219@gmail.com", "md.shaukatulislam@gmail.com"];
+    function isHighPriority(ins) {
+      return /^HIGH PRIORITY:/i.test(String(ins.title || "")) &&
+        ADMIN_EMAILS.indexOf(String(ins.author_email || "").toLowerCase()) !== -1;
+    }
+    function cleanTitle(ins) {
+      return String(ins.title || "").replace(/^HIGH PRIORITY:\s*/i, "");
+    }
     function renderInstructions() {
       var card = document.getElementById("instructions-card");
       var list = document.getElementById("instruction-list");
       var form = document.getElementById("instruction-form");
       if (!card || !list) return;
       if (form) form.style.display = canPostInstructions ? "block" : "none";
+      var prioRow = document.getElementById("instruction-priority-row");
+      if (prioRow) prioRow.style.display = isAdminUser ? "block" : "none";
       if (!instructionsData.length) {
         list.innerHTML = "<p class=\"meta\">No instructions yet." +
           (canPostInstructions ? " Post the first one below." : " Your coordinators will post here.") + "</p>";
@@ -425,16 +442,21 @@
         return;
       }
       var threeDaysAgo = Date.now() - 3 * 24 * 60 * 60 * 1000;
-      list.innerHTML = instructionsData.map(function (ins) {
+      var sorted = instructionsData.slice().sort(function (a, b) {
+        return (isHighPriority(b) ? 1 : 0) - (isHighPriority(a) ? 1 : 0);
+      });
+      list.innerHTML = sorted.map(function (ins) {
         var isNew = new Date(ins.created_at).getTime() >= threeDaysAgo;
         var canDelete = isAdminUser ||
           String(ins.author_email || "").toLowerCase() === currentEmail.toLowerCase();
-        return "<article class=\"instruction-card" + (isNew ? " is-new" : "") + "\">" +
+        var high = isHighPriority(ins);
+        return "<article class=\"instruction-card" + (isNew ? " is-new" : "") + (high ? " is-high-priority" : "") + "\">" +
           "<div class=\"instruction-meta\">" +
+          (high ? "<span class=\"instruction-high-badge\">🔴 HIGH PRIORITY WORK</span>" : "") +
           (ins.project ? "<span class=\"instruction-project\">" + esc(ins.project) + "</span>" : "") +
           (isNew ? "<span class=\"instruction-new-badge\">New</span>" : "") +
           "<span>" + esc(ins.author_name) + " · " + esc(instructionWhen(ins.created_at)) + "</span></div>" +
-          "<h4>" + esc(ins.title) + "</h4>" +
+          "<h4>" + esc(cleanTitle(ins)) + "</h4>" +
           "<p>" + esc(ins.body) + "</p>" +
           "<div class=\"instruction-actions\">" +
           "<a class=\"btn-wa\" href=\"" + instructionWhatsAppURL(ins) + "\" target=\"_blank\" rel=\"noopener\">Send to WhatsApp</a>" +
@@ -578,8 +600,10 @@
         errEl.classList.add("show");
         return;
       }
+      var highBox = document.getElementById("instruction-high-priority");
+      var markHigh = !!(isAdminUser && highBox && highBox.checked);
       var ins = {
-        title: document.getElementById("instruction-title").value.trim(),
+        title: (markHigh ? "HIGH PRIORITY: " : "") + document.getElementById("instruction-title").value.trim(),
         body: document.getElementById("instruction-body").value.trim(),
         project: document.getElementById("instruction-project").value,
         author_name: currentName,
@@ -599,6 +623,7 @@
         instructionsData.unshift(res.data);
         document.getElementById("instruction-title").value = "";
         document.getElementById("instruction-body").value = "";
+        if (highBox) highBox.checked = false;
         renderInstructions();
         okEl.innerHTML = "Posted — every member can see it now. " +
           "<a class=\"btn-wa\" href=\"" + instructionWhatsAppURL(res.data) +
