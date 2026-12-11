@@ -567,3 +567,80 @@ img { max-width: 100%; }
 
 .instruction-card.is-high-priority { border: 2px solid #dc2626; background: #fef2f2; }
 .instruction-high-badge { background: #dc2626; color: #fff; font-weight: 800; font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.04em; }
+
+/* Professional research-organisation UX refresh (2026-12-11):
+   editorial section headers, research-theme strip, calmer cards,
+   accessible skip link + back-to-top, print and reduced-motion care.
+   Logo, colours and content unchanged. */
+.wrap { max-width: 1180px; }
+body { font-size: 1.02rem; }
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--teal-900); color: #fff; padding: 10px 18px;
+  border-radius: 0 0 12px 0; font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { left: 0; }
+.section { padding: 72px 0; }
+.section h2 { position: relative; padding-bottom: 14px; margin-bottom: 14px; }
+.section h2::after {
+  content: ""; position: absolute; left: 0; bottom: 0;
+  width: 56px; height: 4px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal-700), var(--teal-300));
+}
+.eyebrow { display: flex; align-items: center; gap: 10px; }
+.eyebrow::before { content: ""; width: 26px; height: 2px; background: var(--teal-500); border-radius: 999px; }
+.hero .hero-eyebrow::before, .page-hero .hero-eyebrow::before { display: none; }
+
+/* Research themes strip */
+.themes-strip { background: var(--teal-900); color: #e6fff9; padding: 26px 0 30px; }
+.themes-label {
+  margin: 0 0 14px; font-size: .78rem; font-weight: 800;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--teal-300);
+}
+.themes-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.themes-list a {
+  color: #fff; text-decoration: none; font-weight: 700; font-size: .94rem;
+  padding: 9px 16px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08);
+  transition: background .15s ease, transform .15s ease;
+}
+.themes-list a:hover { background: rgba(255,255,255,.2); transform: translateY(-1px); }
+
+/* Calmer, more editorial cards */
+.card { border-top: 4px solid var(--teal-100); }
+.card:hover { border-top-color: var(--teal-500); }
+.team-card { text-align: center; }
+.team-card .team-photo, .team-card .team-initials { margin-left: auto; margin-right: auto; }
+.team-card p { text-align: center; }
+.team-group-title { display: flex; align-items: center; gap: 14px; border-top: none; }
+.team-group-title::after { content: ""; flex: 1; height: 2px; background: var(--teal-100); border-radius: 999px; }
+.pub-list li { border-left: 5px solid var(--teal-100); }
+.pub-list li:hover { border-left-color: var(--teal-500); }
+.gallery-strip { scrollbar-width: thin; }
+.gallery-item img { box-shadow: var(--shadow-sm); }
+.stat { text-align: center; }
+.flow-step { border: 1px solid var(--line); background: #fff; }
+.quote { font-size: 1.05rem; }
+
+/* Back to top */
+.back-to-top {
+  position: fixed; right: 18px; bottom: 96px; z-index: 58;
+  width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer;
+  background: var(--teal-700); color: #fff; font-size: 1.25rem; font-weight: 800;
+  box-shadow: var(--shadow-md); opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.back-to-top.show { opacity: 1; pointer-events: auto; }
+.back-to-top:hover { background: var(--teal-900); transform: translateY(-2px); }
+@media (min-width: 821px) { .back-to-top { bottom: 24px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card, .btn, .themes-list a, .back-to-top { transition: none; }
+  .card:hover, .btn:hover { transform: none; }
+}
+@media print {
+  .site-header, .site-footer, .app-bottom-nav, .install-banner, .back-to-top, .hero-cta { display: none !important; }
+  .hero, .page-hero { background: #fff; color: #000; padding: 24px 0; }
+  .section { padding: 24px 0; }
+}

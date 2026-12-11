@@ -481,3 +481,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }).catch(() => {});
   }
 });
+
+// Back-to-top button (UX refresh 2026-12-11)
+(function () {
+  var b = document.createElement("button");
+  b.className = "back-to-top"; b.type = "button";
+  b.setAttribute("aria-label", "Back to top"); b.textContent = "\u2191";
+  document.body.appendChild(b);
+  window.addEventListener("scroll", function () {
+    b.classList.toggle("show", window.scrollY > 600);
+  }, { passive: true });
+  b.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+})();
