@@ -284,8 +284,8 @@ function renderSessions(list) {
 }
 
 
-function renderGallery(list) {
-  document.querySelectorAll(".gallery-strip").forEach((el) => {
+function renderGallery(list, selector) {
+  document.querySelectorAll(selector || ".gallery-strip:not(.announcements-strip)").forEach((el) => {
     el.innerHTML = list.map((g) => `
       <figure class="gallery-item">
         <img src="${esc(g.photo)}" alt="${esc(g.caption || "D2D training")}" loading="lazy">
@@ -437,8 +437,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (el) el.innerHTML = "<p>Sessions could not be loaded.</p>";
     });
   }
-    if (document.querySelector(".gallery-strip")) {
-    loadJSON("data/gallery.json").then(renderGallery).catch(() => {});
+    if (document.querySelector(".gallery-strip:not(.announcements-strip)")) {
+    loadJSON("data/gallery.json").then((l) => renderGallery(l)).catch(() => {});
+  }
+    if (document.querySelector(".announcements-strip")) {
+    loadJSON("data/announcements.json").then((l) => renderGallery(l, ".announcements-strip")).catch(() => {});
   }
   if (has("certificate-list")) {
     loadJSON("data/certificates.json").then(renderCertificates).catch(() => {
